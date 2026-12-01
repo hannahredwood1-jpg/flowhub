@@ -47,13 +47,13 @@ function openPace(mode){
   const ov=document.createElement('div');ov.className='pace-ov'+(first?' first':'');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Set your pace');
   ov.innerHTML=`<div class="pace-in">
     <div class="pace-hero"><div class="hud pace-k">${first?(TRACK.id==='fundamentals'?'Welcome to the Trading School':'Welcome to '+TRACK.name):'Your pace'}</div><h2 class="h pace-h">${first?'Before you start, set your pace.':'Change your pace'}</h2>
-    <p class="pace-p">${first?`There are <b>${total} modules</b> ${TRACK.endText}. Tell us how fast you want to go and we will show you where that lands.`:'This only changes your finish date and your reminders. Your progress stays exactly as it is.'}</p></div>
+    <p class="pace-p">${first?`There are <b>${total} modules</b> ${TRACK.endText}. Tell us how fast you want to go and we will show you where that lands.`:'This only changes your finish date. Your progress stays exactly as it is.'}</p></div>
     ${paceSVG()}
     <div class="pace-card2"><div class="pace-pre">${PACE_INFO.map(p=>`<button type="button" class="pre" data-w="${p.w}"><b>${p.n}</b><span>${p.d}</span><i>${p.w} a week</i></button>`).join('')}</div>
       <div class="pace-slide"><label for="paceR">Fine-tune: <b id="paceV"></b> modules a week</label><input type="range" id="paceR" min="1" max="14" step="1"></div>
       <div class="pace-out"><div><span class="hud">You finish around</span><div class="pace-date" id="paceD"></div></div><div class="pace-wk"><b id="paceW">0</b><span>weeks</span></div></div>
       <p class="pace-note" id="paceN"></p>
-      ${PACE_EMAIL?`<label class="pace-mail"><input type="checkbox" id="paceM" ${email?'checked':''}> Email me a short nudge if I fall behind my pace</label>`:''}
+      ${false&&PACE_EMAIL?`<label class="pace-mail"><input type="checkbox" id="paceM" ${email?'checked':''}> Email me a short nudge if I fall behind my pace</label>`:''}
       <div class="pace-act"><button class="btn primary" id="paceGo">${first?'Start my journey →':'Save pace'}</button>${first&&!PACE_STAFF?'':`<button class="btn ghost" id="paceSkip">${first?'Skip (staff)':'Cancel'}</button>`}</div></div></div>`;
   document.body.append(ov);PACE_OV=ov;document.body.style.overflow='hidden';
   const path=ov.querySelector('#ppDraw'),L=path.getTotalLength();path.style.strokeDasharray=L;if(!reduced)path.style.strokeDashoffset=L;
@@ -79,7 +79,7 @@ function openPace(mode){
   const sk=ov.querySelector('#paceSkip');if(sk)sk.onclick=skip;
   ov.querySelector('#paceGo').onclick=async()=>{const b=ov.querySelector('#paceGo');b.disabled=true;
     const m=ov.querySelector('#paceM');
-    try{const r=await fetch('/api/school/pace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({track:TRACK.id,perWeek:w,preset:(PACE_INFO.find(p=>p.w===w)||{id:'custom'}).id,emails:m?m.checked:true})});
+    try{const r=await fetch('/api/school/pace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({track:TRACK.id,perWeek:w,preset:(PACE_INFO.find(p=>p.w===w)||{id:'custom'}).id,emails:false})});
       if(!r.ok)throw 0;const j=await r.json();PACE=j.pace;document.removeEventListener('keydown',onKey);close();render();toast(first?'Pace set. Your first module is ready.':'Pace updated.')}
     catch(e){b.disabled=false;toast('Could not save your pace. Try again.')}};
   paint();
