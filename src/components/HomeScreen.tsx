@@ -108,42 +108,6 @@ const ITEMS: { href: string; n: string; t: string; d: string }[] = [
   { href: "/practice", n: "04", t: "Practice", d: "Endless generated charts with instant feedback." },
 ];
 
-type GexTabData = { current: { day: string; levels: { spot: number; export: string; all: { callWall: number | null; flip: number | null; putWall: number | null; regime: "positive" | "negative" | null } } } | null; today: string };
-const num = (v: number | null | undefined) => (v ? Math.round(v).toLocaleString("en-US") : "–");
-const dayLabel = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-
-/** A small strip on the home screen: today's NQ gamma levels, with a one-click copy for the indicator. */
-function GexTab() {
-  const [g, setG] = useState<GexTabData | null | undefined>(undefined);
-  const [copied, setCopied] = useState(false);
-  useEffect(() => { fetch("/api/gex/latest", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then(setG).catch(() => setG(null)); }, []);
-  const cur = g?.current, L = cur?.levels.all, stale = !!cur && cur.day !== g?.today;
-  const copy = async () => {
-    if (!cur) return;
-    try { await navigator.clipboard.writeText(cur.levels.export); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* the school page has a select-to-copy fallback */ }
-  };
-  const cell = (label: string, v: number | null | undefined, tone: string) => (
-    <span className="block min-w-0"><span className="block text-[11px] text-ink-3">{label}</span><span className={`num block text-[18px] font-semibold ${tone}`}>{num(v)}</span></span>
-  );
-  return (
-    <div className="mb-4 border border-line-2 bg-panel/80 p-3 backdrop-blur" aria-label="Daily GEX levels">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <a href="/school#/gex" className="group flex items-center gap-2 pr-1">
-          <span className="grid h-8 w-8 shrink-0 place-items-center border border-line-2 font-mono text-[10px] text-ice transition-colors group-hover:border-signal group-hover:text-signal">GEX</span>
-          <span><span className="block text-[15px] font-semibold text-ink">Daily GEX Levels</span><span className="block text-[11px] text-ink-3">{g === undefined ? "Loading…" : cur ? (stale ? `Not updated today · from ${dayLabel(cur.day)}` : `NQ · ${L?.regime === "negative" ? "negative" : "positive"} gamma`) : "Updated 8:30 AM ET, weekdays"}</span></span>
-        </a>
-        {cur && L ? (
-          <>
-            <span className="order-last grid w-full grid-cols-2 gap-x-6 gap-y-3 sm:order-none sm:w-auto sm:flex-1 sm:max-w-md sm:grid-cols-4 sm:gap-3">{cell("Call wall", L.callWall, "text-win")}{cell("Gamma flip", L.flip, "text-signal")}{cell("Put wall", L.putWall, "text-loss")}{cell("NDX", cur.levels.spot, "text-ice")}</span>
-            <span className="ml-auto flex items-center gap-2"><button type="button" onClick={copy} className="btn !h-8 !px-3 text-xs">{copied ? "Copied" : "Copy for indicator"}</button><a href="/school#/gex" className="text-ink-3 transition hover:text-signal" aria-label="Open the Daily GEX Levels page">→</a></span>
-          </>
-        ) : g !== undefined ? (
-          <a href="/school#/gex" className="ml-auto text-[13px] text-ink-3 hover:text-signal">{g === null ? "Open the levels page →" : "First levels arrive at 8:30 AM ET →"}</a>
-        ) : null}
-      </div>
-    </div>
-  );
-}
 
 function WinRateTab({ viewer }: { viewer: PersonDTO }) {
   const [w, setW] = useState<WeeklyWinRate | null>(null);

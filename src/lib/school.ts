@@ -14,7 +14,7 @@ export const SCHOOL_MODULES = [
   { id: "m01", n: 10, title: "Mindset and One Trade Per Session" },
 ] as const;
 export const SCHOOL_MODULE_IDS = SCHOOL_MODULES.map((m) => m.id) as string[];
-/** Every Foundations module can be proved with one exam (the GEX lesson, the only exception, has left the Foundations). */
+/** Every Foundations module can be proved with one exam. */
 export const SCHOOL_NO_PROOF = [] as string[];
 export const SCHOOL_PROVABLE_IDS = SCHOOL_MODULE_IDS.filter((id) => !SCHOOL_NO_PROOF.includes(id));
 

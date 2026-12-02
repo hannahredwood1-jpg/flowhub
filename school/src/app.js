@@ -49,7 +49,6 @@ let VIEW='map',CUR=null,PENDING=null;
 function route(){
   const h=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
   if(!h.length){VIEW='map';CUR=null}
-  else if(h[0]==='gex'&&gexOn()){VIEW='gex';CUR=null}
   else{const i=modIdx(h[0]);if(i<0||!modUnlocked(i)){VIEW='map';CUR=null;if(h[0]){if(i>=0&&!LIVE)PENDING=location.hash;history.replaceState(null,'','#/')}}
     else{CUR=MODS[i];const pend=proofPending(CUR);const k0=STEP_KEYS.indexOf(h[1]);
       if(NOEX){/* no exams: a module is finished by its three steps. Express modules open on the practice tasks. */
@@ -67,7 +66,7 @@ const reachable=(m,want)=>{if(m.lite)return 0;if(!NOEX||expressMod(m))return wan
 function render(){
   $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+VIEW);window.scrollTo(0,0);
   if(VIEW!=='exam')stopExam();
-  if(VIEW==='map')renderMap();else if(VIEW==='lab')renderLab();else if(VIEW==='gex')renderGex();else renderExam();
+  if(VIEW==='map')renderMap();else if(VIEW==='lab')renderLab();else renderExam();
 }
 window.addEventListener('hashchange',route);
 
@@ -101,7 +100,7 @@ function renderMap(){if(NOEX)noexShell();
     <a class="btn primary" href="#/${m.id}">${fin?'Review lessons':proofPending(m)?'Take the proof exam':stepsDone(m)?'Continue':expressMod(m)?'Start express':'Start'} →</a></div>`;
   const nexts=SPLIT?STRATS.map(st=>{const ms=stratMods(st),i=ms.findIndex(m=>!pm(m.id).p&&modUnlocked(MODS.indexOf(m))),fin=ms.every(m=>pm(m.id).p),m=fin?ms[ms.length-1]:ms[i<0?0:i];return nextCard(m,fin?st.name+' complete':'Up next · '+st.name,fin)}).join(''):nextCard(cur,finished?(NOEX?'All modules complete':'All modules passed'):'Up next',finished);
   $('#aside').innerHTML=nexts+`
-  ${pathCard()}${gexCard()}${paceCard()}${NOEX?'<div class="card"><h3 class="h">How a module is completed</h3><ul><li><b>Idea lessons:</b> short cards, then one easy check</li><li><b>Chart lessons:</b> learn it, see it worked, then mark three chart tasks right the first time</li><li>No exams</li></ul></div>':'<div class="card"><h3 class="h">What a pass means</h3><ul><li>Every lesson step completed, including a chart task you did yourself</li><li>An exam of '+(PASS*100)+'% or better on a set you\'ve never seen</li><li>Every lesson opens with a recall question from an earlier module</li></ul></div>'}
+  ${pathCard()}${paceCard()}${NOEX?'<div class="card"><h3 class="h">How a module is completed</h3><ul><li><b>Idea lessons:</b> short cards, then one easy check</li><li><b>Chart lessons:</b> learn it, see it worked, then mark three chart tasks right the first time</li><li>No exams</li></ul></div>':'<div class="card"><h3 class="h">What a pass means</h3><ul><li>Every lesson step completed, including a chart task you did yourself</li><li>An exam of '+(PASS*100)+'% or better on a set you\'ve never seen</li><li>Every lesson opens with a recall question from an earlier module</li></ul></div>'}
   <div class="card"><h3 class="h">Practice, not real money</h3><p class="muted" style="font-size:13.5px">Nothing in the school uses real money. Before real or funded capital, the strategy gets proven on a demo account, in your journal, with your own numbers.</p></div>`;
   if(pathMaybeFirst())return;
   paceMaybeFirst();

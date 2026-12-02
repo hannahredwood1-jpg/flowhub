@@ -12,7 +12,7 @@ export async function buildSchool(esbuild, { minify = true, practice = false, va
   const list = (d, f = () => true) => readdirSync(path.join(here, "src", d)).filter((f2) => f2.endsWith(".js") && f(f2)).sort().map((f2) => d + "/" + f2);
   // The vault and the INVERTIX page are their own pages: the shared engine and helpers plus ONLY their own content (never the school's lessons).
   const shared = ["content/00-core.js", "content/00-glossary.js", "content/08-helpers.js"];
-  const engine = ["util.js", "gen.js", "gen2.js", "chart.js", "items.js"], tail = ["tracks.js", "path.js", "pace.js", "gex.js", "app.js", "track.js"];
+  const engine = ["util.js", "gen.js", "gen2.js", "chart.js", "items.js"], tail = ["tracks.js", "path.js", "pace.js", "app.js", "track.js"];
   const vis = "content/12-orderflow-visuals.js";
   // Each strategy page is its own page: the shared engine and helpers, the footprint visuals, and ONLY its own lessons (never the school's lessons).
   // The practice page is built around orderflow: the Orderflow lessons' drills and the footprint reading scenes.

@@ -24,7 +24,7 @@ const TRACK=window.PRACTICE?null:window.LUMEN?TRACKS.lumen:window.OFL?TRACKS.ord
 const NOEX=!!TRACK&&TRACK.id==='fundamentals';
 const SIDE=!!(window.VAULT||window.INV||window.LUMEN);
 /* LITE: concept lessons with nothing to mark on a chart. One card at a time, one easy check, done. The chart-skill modules keep See it and Mark it. Saved progress is not touched. */
-const LITE=['m37','m38','m19','m20','m39','m41','m42','m01','m15','m25','m12','m14','m24','m50'];
+const LITE=['m37','m38','m19','m20','m39','m41','m42','m01','m15','m25','m12','m14','m24'];
 if(NOEX)MODS.forEach(m=>{if(LITE.includes(m.id))m.lite=1});
 /* The modules that count toward a track's certificate and pace (the vault's sealed Orderflow room is not part of the course). */
 /* The learning path: after the Foundations a student picks the Orderflow path (the full course) or the Basic path (strategy rules and sizing only, no order-flow reading).

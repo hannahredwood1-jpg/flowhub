@@ -115,7 +115,7 @@ const neverQ=r=>{const k=pick(r,[
   return mcq('What flow never overrides',`Can orderflow override ${k[0]}?`,[k[1],'Yes, when flow looks strong','Yes, for the first trade of the day','Yes, if you are in a hurry'],'Orderflow is a second opinion. It never overrides the stop, the windows, the size, the daily limit or the strategy\'s own signal.')};
 const lvlQ=r=>{const k=pick(r,[
  ['An unfilled fair value gap is a price range that traded quickly with little business done.','Price is often drawn back to it, and how flow behaves there tells you if it holds','It is always support','It is always resistance','It has no meaning'],
- ['Price reaches a gamma wall (a GEX level) and the footprint shows heavy trading and little progress.','The level is being absorbed: a clue for a reaction, not a promise','A sure bounce','A sure break','The market is closed'],
+ ['Price reaches a heavy-volume level and the footprint shows heavy trading and little progress.','The level is being absorbed: a clue for a reaction, not a promise','A sure bounce','A sure break','The market is closed'],
  ['Price trades into a key level and the push into it comes with smaller and smaller delta.','The push is losing fuel: a reason to watch for the flip','A reason to chase','A reason to double size','Nothing'],
  ['A key level is touched and the footprint is huge and one-sided in the direction of the push.','The level may fail: be patient and wait for the strategy\'s signal','Take the level at once','A sure reversal','Skip the stop']]);
   return mcq('Flow at levels',k[0]+' How do you read it?',[k[1],k[2],k[3],k[4]],'Levels say where to look. Flow says whether the level is being absorbed or run over. The strategy still gives the signal.')};

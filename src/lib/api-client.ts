@@ -6,8 +6,6 @@ export type UsageDetail = { days: number; sessions: { startedAt: string; lastSee
 
 export type PaceRow = { id: string; track: "fundamentals" | "orderflow" | "invertix" | "lumen" | "exo"; name: string; perWeek: number; preset: string | null; passed: number; total: number; expected: number; status: "done" | "ahead" | "on" | "behind"; finish: string | null; lastActive: string | null; setAt: string; changes: number; emails: boolean; hasEmail: boolean; nudges: number; lastNudgeAt: string | null };
 export type PathRow = { id: string; name: string; start: string; prop: string; committedAt: string; locked: boolean; prove: number; learn: number; proofPassed: number; proofFailed: number; tested: number; passed: number; total: number; fast: number; lastProofAt: string | null };
-export type GexHealth = { lastTry: string | null; lastError: string | null; lastOk: string | null };
-export type GexLatest = { current: { day: string; feedLabel: string | null; feedAt: string | null; fetchedAt: string; levels: { spot: number; export: string; all: { callWall: number | null; flip: number | null; putWall: number | null } } } | null; today: string; health?: GexHealth };
 export type VaultRow = { id: string; name: string; role: string; mentorship: boolean; override: boolean; code: "none" | "issued" | "opened" | "revoked"; hint: string | null; issuedAt: string | null; redeemedAt: string | null; orderflow: boolean; passed: number };
 
 export type LogEntry = { kind: "checklist" | "review"; day: string; data: Record<string, unknown> };
@@ -59,8 +57,6 @@ export const api = {
   signalsSave: (id: number, result: string | null, pts: string | number | null) => call<{ ok: boolean }>(`/api/coach/signals/${id}/result`, send("PUT", { result, pts })),
   saveWinrateWebhook: (url: string) => call<{ ok: boolean; message: string }>("/api/winrate/discord", send("PUT", { url })),
   shareWeeklyWinRate: () => call<{ ok: boolean; message: string }>("/api/winrate/share", send("POST", {})),
-  gexLatest: () => call<GexLatest>("/api/gex/latest"),
-  gexRun: () => call<{ ok: boolean; message: string }>("/api/coach/gex/run", send("POST", {})),
   vaultList: () => call<VaultRow[]>("/api/coach/vault"),
   vaultCode: (userId: string, mentorship: boolean) => call<{ code: string }>(`/api/coach/vault/${userId}/code`, send("POST", { mentorship })),
   vaultRevoke: (userId: string) => call(`/api/coach/vault/${userId}/revoke`, send("POST", {})),
