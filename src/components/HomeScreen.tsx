@@ -189,7 +189,6 @@ export function HomeScreen({ viewer, signOutHref = "/auth/logout" }: { viewer: P
           ))}
         </nav>
         <WinRateTab viewer={viewer} />
-        <GexTab />
         {vault === "restricted" ? (
           <div className="mb-8 flex items-center gap-4 border border-line bg-panel/50 p-4 opacity-70 backdrop-blur" aria-label="The vault: restricted">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-ink-3"><rect x="5" y="11" width="14" height="9" rx="1.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>

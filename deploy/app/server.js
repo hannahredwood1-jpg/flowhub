@@ -2161,7 +2161,7 @@ async function gexTick() {
     gexBusy = false;
   }
 }
-setInterval(() => gexTick().catch((e) => console.error("gex tick", e)), 6e4);
+if (process.env.GEX_DAILY === "on") setInterval(() => gexTick().catch((e) => console.error("gex tick", e)), 6e4);
 var gexRow = (r) => {
   const lv = typeof r.levels === "string" ? JSON.parse(r.levels) : r.levels;
   const day = typeof r.day === "string" ? r.day.slice(0, 10) : new Date(r.day).toISOString().slice(0, 10);
@@ -2183,6 +2183,7 @@ app.get("/api/gex/latest", async (c) => {
 });
 app.post("/api/coach/gex/run", async (c) => {
   staffOnly(c);
+  if (process.env.GEX_DAILY !== "on") return c.json({ ok: false, message: "Daily GEX levels are turned off." });
   return c.json(await runGex());
 });
 app.get("/api/plan", async (c) => {
