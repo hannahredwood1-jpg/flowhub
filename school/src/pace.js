@@ -85,10 +85,9 @@ function openPace(mode){
   paint();
 }
 function paceAfterPull(j){if(!paceOn())return;PACE=j.pace||null;PACE_EMAIL=!!j.hasEmail;PACE_STAFF=!!j.staff;PACE_READY=true}
-/* The welcome only shows on the course map (called from renderMap), never on the GEX levels page or inside a lesson. */
+/* The welcome only shows on the course map (called from renderMap), never inside a lesson. */
 function paceMaybeFirst(){
   if(!paceOn()||!PACE_READY||PACE||PACE_OV)return;
   /* a student sets their pace once, and it is saved on their account: there is no "later". Only staff can skip, for the session. */
   let skipped=false;try{skipped=PACE_STAFF&&sessionStorage.getItem('fh-pace-skip-'+TRACK.id)==='1'}catch(e){}
   if(!skipped)openPace('first')}
-function gexCard(){return gexOn()?`<div class="card pace-card"><div class="hud">Every morning</div><div class="h" style="font-size:17px;margin:4px 0 6px">Daily GEX levels</div><p class="muted" style="font-size:13.5px">Today's call wall, put wall and gamma flip for NQ, with a one-click copy for the indicator.</p><a class="btn sm" href="#/gex" style="margin-top:10px">Open today's levels →</a></div>`:''}

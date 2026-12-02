@@ -33,8 +33,7 @@ const ORDER=[
  [3,['m03','m04']],
  [4,['m05','m06','m48','m49','m07']],
  [5,['m10','m11']],
- [6,['m12','m14','m23','m24']],
- [7,['m50']]];
+ [6,['m12','m14','m23','m24']]];
 /* The INVERTIX modules live on their own gated page, so no page here loads them. */
 if(byId('m43'))ORDER.push([8,['m43','m44','m45','m46','m47']]);
 const ORD={};ORDER.forEach(([ph,ids])=>ids.forEach(id=>{const m=byId(id);if(!m)throw new Error('missing module '+id);m.ph=ph;ORD[id]=ORDER.slice(0,ph).reduce((n,[,x])=>n+x.length,0)+ids.indexOf(id)}));
