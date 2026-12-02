@@ -1054,7 +1054,8 @@ async function gexTick() {
   gexBusy = true;
   try { await runGex(); } finally { gexBusy = false; }
 }
-setInterval(() => gexTick().catch((e) => console.error("gex tick", e)), 60_000);
+// Daily GEX pull is OFF (removed on request). Set GEX_DAILY=on to bring the 8:30 AM job back.
+if (process.env.GEX_DAILY === "on") setInterval(() => gexTick().catch((e) => console.error("gex tick", e)), 60_000);
 const gexRow = (r: Record<string, any>) => {
   const lv = (typeof r.levels === "string" ? JSON.parse(r.levels) : r.levels) as GexResult;
   const day = typeof r.day === "string" ? r.day.slice(0, 10) : new Date(r.day).toISOString().slice(0, 10);
@@ -1068,7 +1069,7 @@ app.get("/api/gex/latest", async (c) => {
   return c.json({ current: cur, history: list.slice(1, 11).map((x) => ({ day: x.day, callWall: x.levels.all.callWall, flip: x.levels.all.flip, putWall: x.levels.all.putWall, spot: x.levels.spot, regime: x.levels.all.regime })), legend: EXPORT_LEGEND, basis, today: etParts().ymd,
     health: isStaff(u) ? gexHealth : undefined });
 });
-app.post("/api/coach/gex/run", async (c) => { staffOnly(c); return c.json(await runGex()); });
+app.post("/api/coach/gex/run", async (c) => { staffOnly(c); if (process.env.GEX_DAILY !== "on") return c.json({ ok: false, message: "Daily GEX levels are turned off." }); return c.json(await runGex()); });
 
 // Trading plan (Trading Plan → Build your plan)
 app.get("/api/plan", async (c) => {
