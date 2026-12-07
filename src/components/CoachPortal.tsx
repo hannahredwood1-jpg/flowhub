@@ -9,6 +9,7 @@ import { TradingPlanCard } from "./Projections";
 import { PlanCard } from "./TradingPlan";
 import { SchoolCard } from "./SchoolCard";
 import { LocalAccounts } from "./LocalAccounts";
+import { SuspendPanel } from "./SuspendPanel";
 import { SignalsPanel } from "./SignalsPanel";
 import { ActivityPanel } from "./Activity";
 import { VaultPanel } from "./VaultPanel";
@@ -100,7 +101,7 @@ export function CoachPortal({ initial, today, isAdmin = false }: { initial: Coac
 
       {tab === "signals" && isAdmin && <SignalsPanel />}
       {tab === "activity" && <><ActivityPanel /><PacePanel /><PathPanel /></>}
-      {tab === "tools" && <><VaultPanel isAdmin={isAdmin} /><LocalAccounts /></>}
+      {tab === "tools" && <><VaultPanel isAdmin={isAdmin} /><SuspendPanel /><LocalAccounts /></>}
 
       {tab === "members" && <>
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

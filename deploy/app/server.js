@@ -1275,6 +1275,7 @@ async function loadCatalog() {
 var audit = (actorId, action, targetId = null, meta = null) => sql`insert into "AuditLog" (id, "actorId", action, "targetId", meta) values (${randomUUID()}, ${actorId}, ${action}, ${targetId}, ${meta ? JSON.stringify(meta) : null}::jsonb)`;
 var app = new Hono();
 var cookieOpts = { httpOnly: true, secure: true, sameSite: "Lax", path: "/" };
+var isSuspended = async (userId) => (await sql`select 1 from "Suspended" where "userId" = ${userId}`).length > 0;
 async function currentUser(c) {
   const token = getCookie(c, "fh_session");
   if (!token) return null;
@@ -1282,6 +1283,7 @@ async function currentUser(c) {
     const p = await verify(token, CFG.sessionSecret, "HS256");
     const [u] = await sql`select * from "User" where id = ${p.uid}`;
     if (!u) return null;
+    if (await isSuspended(u.id)) return null;
     if (String(u.discordId).startsWith("local:")) {
       const [a] = await sql`select disabled, "expiresAt" from "LocalAccount" where "userId" = ${u.id}`;
       return a && !a.disabled && !(a.expiresAt && new Date(a.expiresAt) < /* @__PURE__ */ new Date()) ? u : null;
@@ -1377,6 +1379,7 @@ app.get("/auth/callback", async (c) => {
       role = excluded.role, "guildRoleIds" = excluded."guildRoleIds", "isGuildMember" = true, "accessTokenEnc" = excluded."accessTokenEnc",
       "refreshTokenEnc" = excluded."refreshTokenEnc", "tokenExpiresAt" = excluded."tokenExpiresAt", "rolesSyncedAt" = now(), "lastLoginAt" = now()
     returning id`;
+  if (await isSuspended(u.id)) return c.redirect("/#denied-role");
   const jwt = await sign({ uid: u.id, exp: Math.floor(Date.now() / 1e3) + SESSION_DAYS * 86400 }, CFG.sessionSecret, "HS256");
   setCookie(c, "fh_session", jwt, { ...cookieOpts, maxAge: SESSION_DAYS * 86400 });
   return c.redirect("/#home");
@@ -1400,7 +1403,7 @@ app.post("/auth/local", async (c) => {
     loginFails.set(key, { n: (f && f.until > Date.now() ? f.n : 0) + 1, until: Date.now() + 15 * 6e4 });
     throw new HttpError(401, "Invalid username or password");
   }
-  if (a.disabled || a.expiresAt && new Date(a.expiresAt) < /* @__PURE__ */ new Date()) throw new HttpError(403, "Your access has ended. Ask your coach.");
+  if (a.disabled || a.expiresAt && new Date(a.expiresAt) < /* @__PURE__ */ new Date() || await isSuspended(a.userId)) throw new HttpError(403, "Your access has ended. Ask your coach.");
   loginFails.delete(key);
   await sql`update "User" set "lastLoginAt" = now() where id = ${a.userId}`;
   const jwt = await sign({ uid: a.userId, exp: Math.floor(Date.now() / 1e3) + SESSION_DAYS * 86400 }, CFG.sessionSecret, "HS256");
@@ -2399,6 +2402,32 @@ app.get("/api/coach/members/:id", async (c) => {
   const d = await loadDashboard(c.get("user"), c.req.param("id"));
   await audit(c.get("user").id, "VIEW_MEMBER", c.req.param("id"));
   return c.json(d);
+});
+app.get("/api/coach/suspended", async (c) => {
+  staffOnly(c);
+  const rows = await sql`select s."userId" as id, s.reason, s."createdAt", coalesce(u."globalName", u.username) as name, u.username
+    from "Suspended" s join "User" u on u.id = s."userId" order by s."createdAt" desc`;
+  return c.json(rows.map((r) => ({ id: r.id, name: r.name, username: r.username, reason: r.reason ?? "", at: new Date(r.createdAt).toISOString() })));
+});
+app.post("/api/coach/suspended", async (c) => {
+  staffOnly(c);
+  const b = await c.req.json().catch(() => ({}));
+  const who = String(b.who ?? "").trim().replace(/^@/, "").slice(0, 60);
+  if (!who) throw new HttpError(400, "Type their Discord name or ID");
+  const found = await sql`select id, role, username, "globalName" from "User" where lower(username) = lower(${who}) or lower("globalName") = lower(${who}) or "discordId" = ${who} limit 3`;
+  if (found.length === 0) throw new HttpError(404, "No FLOWHUB account matches that. They need to have signed in at least once.");
+  if (found.length > 1) throw new HttpError(409, "More than one account matches. Use the exact Discord username or ID.");
+  const t = found[0];
+  if (t.role !== "MEMBER") throw new HttpError(400, "Coaches and admins cannot be suspended.");
+  await sql`insert into "Suspended" ("userId", reason, "suspendedBy") values (${t.id}, ${String(b.reason ?? "").slice(0, 200) || null}, ${c.get("user").id}) on conflict ("userId") do nothing`;
+  await audit(c.get("user").id, "SUSPEND", t.id, null);
+  return c.json({ ok: true, name: t.globalName ?? t.username });
+});
+app.delete("/api/coach/suspended/:id", async (c) => {
+  staffOnly(c);
+  await sql`delete from "Suspended" where "userId" = ${c.req.param("id")}`;
+  await audit(c.get("user").id, "UNSUSPEND", c.req.param("id"), null);
+  return c.json({ ok: true });
 });
 app.post("/api/coach/members/:id/unlock", async (c) => {
   staffOnly(c);
