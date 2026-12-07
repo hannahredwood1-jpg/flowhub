@@ -24,6 +24,9 @@ const send = (method: string, body?: unknown): RequestInit => ({ method, body: b
 
 export type LocalAccountRow = { id: string; username: string; email: string | null; name: string; disabled: boolean; active: boolean; days: number | null; expiresAt: string | null; lastLoginAt: string | null; createdAt: string };
 export const api = {
+  suspended: () => call<{ id: string; name: string; username: string; reason: string; at: string }[]>("/api/coach/suspended"),
+  suspend: (data: { who: string; reason?: string }) => call<{ ok: boolean; name: string }>("/api/coach/suspended", send("POST", data)),
+  unsuspend: (id: string) => call<{ ok: boolean }>(`/api/coach/suspended/${id}`, { method: "DELETE" }),
   localAccounts: () => call<LocalAccountRow[]>("/api/local-accounts"),
   createLocal: (data: { email: string; name: string; days: number | null }) => call<{ id: string; emailed: boolean; link?: string }>("/api/local-accounts", send("POST", data)),
   patchLocal: (id: string, data: { disabled?: boolean; days?: number | null; resend?: boolean; name?: string }) => call<{ ok: boolean; emailed?: boolean; link?: string }>(`/api/local-accounts/${id}`, send("PATCH", data)),
