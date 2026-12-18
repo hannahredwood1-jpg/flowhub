@@ -47,9 +47,8 @@ export function SignalsPanel() {
       <section className="hud animate-rise flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div>
           <div className="label !text-ice">Trade results</div>
-          <div className="mt-0.5 text-sm text-ink-3">Every trade the indicators send lands here. You enter the result; the member Stats page works itself out.</div>
+          <div className="mt-0.5 text-sm text-ink-3">Every trade the indicators send lands here. You enter the result; the weekly win rate on the FLOWMTD website works itself out.</div>
         </div>
-        <a className="btn" href="#stats">View the Stats page →</a>
       </section>
       {error && <p className="text-sm text-loss">{error}</p>}
       {!rows && !error && <p className="hud p-8 text-center text-ink-3">Loading the trades…</p>}

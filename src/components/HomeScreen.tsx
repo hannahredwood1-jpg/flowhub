@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { PersonDTO } from "@/lib/types";
-import type { WeeklyWinRate } from "@/lib/weeklyWinRate";
-import { WeeklyWinRateCard } from "./WeeklyWinRate";
 import { Logo } from "./AppShell";
 import { MobileMenu } from "./MobileMenu";
 
@@ -109,20 +107,6 @@ const ITEMS: { href: string; n: string; t: string; d: string }[] = [
 ];
 
 
-function WinRateTab({ viewer }: { viewer: PersonDTO }) {
-  const [w, setW] = useState<WeeklyWinRate | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    fetch("/api/winrate", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(setW).catch(() => setFailed(true));
-  }, []);
-  if (w) return <WeeklyWinRateCard weekly={w} canShare={viewer.role === "ADMIN"} name={viewer.name} className="mb-4 bg-panel/80 backdrop-blur" />;
-  return (
-    <section className="hud mb-4 bg-panel/80 px-4 py-4 backdrop-blur" aria-label="Weekly win rate">
-      <div className="label">Weekly win rate</div>
-      <div className="mt-1 text-sm text-ink-3">{failed ? "Couldn't load this week's results. Refresh in a moment." : "Loading this week's results…"}</div>
-    </section>
-  );
-}
 
 export function HomeScreen({ viewer, signOutHref = "/auth/logout" }: { viewer: PersonDTO; signOutHref?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -152,7 +136,6 @@ export function HomeScreen({ viewer, signOutHref = "/auth/logout" }: { viewer: P
             </a>
           ))}
         </nav>
-        <WinRateTab viewer={viewer} />
         {vault === "restricted" ? (
           <div className="mb-8 flex items-center gap-4 border border-line bg-panel/50 p-4 opacity-70 backdrop-blur" aria-label="The vault: restricted">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-ink-3"><rect x="5" y="11" width="14" height="9" rx="1.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
