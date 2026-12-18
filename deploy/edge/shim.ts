@@ -4,7 +4,9 @@ const postgres: any = (globalThis as any).__postgres;   // provided by the funct
 import { argon2id, argon2Verify } from "hash-wasm";
 
 declare const Deno: any;
-const E = (k: string) => Deno.env.get(k) as string | undefined;
+const OV: Record<string, string> = ((globalThis as any).__cfg ??= {});
+const E = (k: string) => (OV[k] ?? Deno.env.get(k)) as string | undefined;
+(globalThis as any).__penv = new Proxy({}, { get: (_t, k: string) => (typeof k === "string" ? E(k) : undefined), has: (_t, k: string) => E(k) !== undefined });
 
 const toLit = (xs: unknown[]) => `{${xs.map((x) => (x === null ? "NULL" : `"${String(x).replace(/["\\]/g, "\\$&")}"`)).join(",")}}`;
 const fix = (v: unknown) => (Array.isArray(v) ? toLit(v) : v);
