@@ -419,7 +419,7 @@ const sha = (t: string) => createHash("sha256").update(t).digest("hex");
 const mailFrom = () => process.env.MAIL_FROM || "FLOWHUB <no-reply@flowmtd.com>";
 async function sendMail(to: string, subject: string, html: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return false;
+  if (!key || process.env.MAIL_ENABLED !== "on") return false;   // no emails are sent unless MAIL_ENABLED=on is set deliberately
   try {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: mailFrom(), to: [to], subject, html }) });
     if (!r.ok) console.error("mail", r.status, await r.text().catch(() => ""));
@@ -1005,8 +1005,8 @@ async function runPaceNudges(now = new Date()): Promise<number> {
   }
   return sent;
 }
-setTimeout(() => runPaceNudges().catch((e) => console.error("pace nudges", e)), 120_000);
-setInterval(() => runPaceNudges().catch((e) => console.error("pace nudges", e)), 3600_000);
+if (process.env.PACE_EMAILS === "on") setTimeout(() => runPaceNudges().catch((e) => console.error("pace nudges", e)), 120_000);
+if (process.env.PACE_EMAILS === "on") setInterval(() => runPaceNudges().catch((e) => console.error("pace nudges", e)), 3600_000);
 
 // Trading plan (Trading Plan → Build your plan)
 app.get("/api/plan", async (c) => {
