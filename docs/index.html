@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLOWHUB · FLOWMTD Trading</title>
+<style>html,body{margin:0;height:100%;background:#0b0d12;color:#9aa4b2;font:15px system-ui,sans-serif}#l{display:flex;height:100%;align-items:center;justify-content:center}</style>
+</head><body><div id="l">Loading FLOWHUB…</div>
+<script>
+(function(){
+  var API="https://geezsnswiltomzlxhias.supabase.co/functions/v1/flowhub";
+  var JK="fh_jar";
+  function jar(){try{return JSON.parse(localStorage.getItem(JK)||"{}")}catch(e){return{}}}
+  function saveJar(j){try{localStorage.setItem(JK,JSON.stringify(j))}catch(e){}}
+  function cookieHeader(){var j=jar();return Object.keys(j).map(function(k){return k+"="+j[k]}).join("; ")}
+  function absorb(res){
+    var h=res.headers.get("x-set-cookies");
+    if(!h)return;
+    try{var set=JSON.parse(atob(h));var j=jar();for(var k in set){if(set[k]===null)delete j[k];else j[k]=set[k]}saveJar(j)}catch(e){}
+  }
+  function mapUrl(u){
+    try{
+      var x=new URL(u,location.href);
+      if(x.origin===location.origin&&/^\/(api|auth|assets|healthz)(\/|$)/.test(x.pathname))return API+x.pathname+x.search;
+    }catch(e){}
+    return null;
+  }
+  var realFetch=window.fetch.bind(window);
+  async function call(url,init){
+    init=init||{};
+    var h=new Headers(init.headers||{});
+    var c=cookieHeader();if(c)h.set("x-cookies",c);
+    init=Object.assign({},init,{headers:h,credentials:"omit",redirect:"follow"});
+    var r=await realFetch(url,init);
+    absorb(r);
+    return r;
+  }
+  window.fetch=function(input,init){
+    var u=typeof input==="string"?input:(input&&input.url)||String(input);
+    var m=mapUrl(u);
+    if(m){
+      if(typeof input!=="string"&&input&&input.method&&!(init&&init.method)){init=Object.assign({method:input.method},init||{})}
+      return call(m,init);
+    }
+    return realFetch(input,init);
+  };
+  function fixHtml(t){return t.replace(/(["'(=\s])\/assets\//g,"$1"+API+"/assets/")}
+  async function boot(){
+    var path=location.pathname+location.search;
+    var r=await call(API+location.pathname+location.search,{headers:{"x-loader":"1"},cache:"no-store"});
+    var redir=r.headers.get("x-redirect");
+    if(redir){
+      var to=redir; try{var u=new URL(redir,location.origin);to=u.href}catch(e){}
+      location.replace(to);return;
+    }
+    var ct=r.headers.get("content-type")||"";
+    var body=await r.text();
+    if(ct.indexOf("json")>=0||ct.indexOf("html")<0&&body.charAt(0)!=="<"){
+      document.getElementById("l").textContent=r.status===503?"FLOWHUB is waking up — refresh in a few seconds.":body.slice(0,300);
+      if(r.status===503)setTimeout(function(){location.reload()},4000);
+      return;
+    }
+    document.open();document.write(fixHtml(body));document.close();
+  }
+  boot().catch(function(e){document.getElementById("l").textContent="Could not reach FLOWHUB. Please refresh. ("+e.message+")"});
+})();
+</script></body></html>
