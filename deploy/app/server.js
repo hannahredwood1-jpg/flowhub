@@ -1414,7 +1414,7 @@ var sha = (t) => createHash2("sha256").update(t).digest("hex");
 var mailFrom = () => process.env.MAIL_FROM || "FLOWHUB <no-reply@flowmtd.com>";
 async function sendMail(to, subject, html) {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return false;
+  if (!key || process.env.MAIL_ENABLED !== "on") return false;
   try {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: mailFrom(), to: [to], subject, html }) });
     if (!r.ok) console.error("mail", r.status, await r.text().catch(() => ""));
@@ -2027,8 +2027,8 @@ async function runPaceNudges(now = /* @__PURE__ */ new Date()) {
   }
   return sent;
 }
-setTimeout(() => runPaceNudges().catch((e) => console.error("pace nudges", e)), 12e4);
-setInterval(() => runPaceNudges().catch((e) => console.error("pace nudges", e)), 36e5);
+if (process.env.PACE_EMAILS === "on") setTimeout(() => runPaceNudges().catch((e) => console.error("pace nudges", e)), 12e4);
+if (process.env.PACE_EMAILS === "on") setInterval(() => runPaceNudges().catch((e) => console.error("pace nudges", e)), 36e5);
 app.get("/api/plan", async (c) => {
   const [row] = await sql`select plan, "updatedAt" from "TradingPlan" where "userId" = ${c.get("user").id}`;
   const plan = row ? { ...typeof row.plan === "string" ? JSON.parse(row.plan) : row.plan, models: cleanPlanModels((typeof row.plan === "string" ? JSON.parse(row.plan) : row.plan).models), done: true, updatedAt: new Date(row.updatedAt).toISOString() } : null;

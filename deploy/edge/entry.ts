@@ -3,7 +3,7 @@
 import "./shim";
 import server from "../server";
 
-const ORIGINS = (((globalThis as any).Deno?.env.get("ALLOWED_ORIGINS")) || "https://hub.flowmtd.com,https://hannahredwood1-jpg.github.io").split(",");
+const ORIGINS = (((globalThis as any).Deno?.env.get("ALLOWED_ORIGINS")) || "https://hub.flowmtd.com,https://hannahredwood1-jpg.github.io,https://www.flowmtd.com,https://flowmtd.com").split(",");
 const BASE = "/flowhub";
 
 const cors = (origin: string | null) => ({
