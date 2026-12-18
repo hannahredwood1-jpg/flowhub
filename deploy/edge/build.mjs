@@ -9,6 +9,6 @@ await build({
   mainFields: ["module", "main"], conditions: ["import", "module", "worker"],
   alias: { bun: path.join(here, "shim.ts") },
   external: ["node:*"],
-  define: { "import.meta.dir": JSON.stringify("/app") },
+  define: { "process.env": "globalThis.__penv", "import.meta.dir": JSON.stringify("/app") },
   logLevel: "info",
 });
